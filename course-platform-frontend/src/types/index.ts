@@ -1,4 +1,3 @@
-import { Course } from './';
 export interface User {
   id: number;
   firstName: string;

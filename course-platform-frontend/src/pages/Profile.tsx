@@ -1,4 +1,4 @@
-import { useState, useContext, useEffect } from 'react';
+import { useContext, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -19,7 +19,6 @@ import {
   Card,
   CardContent,
   CardDescription,
-  CardFooter,
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
@@ -35,35 +34,36 @@ type ProfileFormInputs = z.infer<typeof profileSchema>;
 
 export default function Profile() {
   const auth = useContext(AuthContext);
-  const { user, login, logout } = auth!;
   const navigate = useNavigate();
 
   const form = useForm<ProfileFormInputs>({
     resolver: zodResolver(profileSchema),
     defaultValues: {
-      firstName: user?.firstName || '',
-      lastName: user?.lastName || '',
-      email: user?.email || '',
+      firstName: auth?.user?.firstName || '',
+      lastName: auth?.user?.lastName || '',
+      email: auth?.user?.email || '',
     },
   });
 
   useEffect(() => {
-    if (user) {
+    if (auth?.user) {
       form.reset({
-        firstName: user.firstName,
-        lastName: user.lastName,
-        email: user.email,
+        firstName: auth.user.firstName,
+        lastName: auth.user.lastName,
+        email: auth.user.email,
       });
     }
-  }, [user, form]);
+  }, [auth?.user, form]);
 
   const onSubmit = async (data: ProfileFormInputs) => {
-    if (!user) return;
+    if (!auth?.user) return;
     try {
-      const response = await api.patch(`/users/${user.id}`, data);
+      const response = await api.patch(`/users/${auth.user.id}`, data);
       toast.success('Profile updated successfully!');
       // Update the user in the context
-      login(auth.token!, response.data);
+      if (auth.token) {
+        auth.login(auth.token, response.data);
+      }
     } catch (error) {
       toast.error('An error occurred. Please try again.');
       console.error(error);
@@ -71,14 +71,14 @@ export default function Profile() {
   };
 
   const handleDeleteAccount = async () => {
-    if (!user) return;
+    if (!auth?.user) return;
     if (!confirm('Are you sure you want to delete your account? This action is irreversible.')) {
       return;
     }
     try {
-      await api.delete(`/users/${user.id}`);
+      await api.delete(`/users/${auth.user.id}`);
       toast.success('Account deleted successfully.');
-      logout();
+      auth.logout();
       navigate('/');
     } catch (error) {
       toast.error('Failed to delete account.');

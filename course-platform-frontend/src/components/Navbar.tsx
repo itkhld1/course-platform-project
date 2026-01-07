@@ -40,7 +40,7 @@ export default function Navbar() {
           <NavigationMenu>
             <NavigationMenuList>
               <NavigationMenuItem>
-                <Link to="/courses" legacyBehavior passHref>
+                <Link to="/courses">
                   <NavigationMenuLink className={navigationMenuTriggerStyle()}>
                     Courses
                   </NavigationMenuLink>
@@ -48,7 +48,7 @@ export default function Navbar() {
               </NavigationMenuItem>
               {auth?.user?.role === 'instructor' && (
                 <NavigationMenuItem>
-                  <Link to="/courses/create" legacyBehavior passHref>
+                  <Link to="/courses/create">
                     <NavigationMenuLink className={navigationMenuTriggerStyle()}>
                       Create Course
                     </NavigationMenuLink>
@@ -56,7 +56,7 @@ export default function Navbar() {
                 </NavigationMenuItem>
               )}
                <NavigationMenuItem>
-                <Link to="/dashboard" legacyBehavior passHref>
+                <Link to="/dashboard">
                   <NavigationMenuLink className={navigationMenuTriggerStyle()}>
                     Dashboard
                   </NavigationMenuLink>
@@ -85,10 +85,10 @@ export default function Navbar() {
               </DropdownMenu>
             ) : (
               <>
-                <Link to="/login" legacyBehavior passHref>
+                <Link to="/login">
                   <Button variant="ghost">Login</Button>
                 </Link>
-                <Link to="/register" legacyBehavior passHref>
+                <Link to="/register">
                   <Button>Register</Button>
                 </Link>
               </>
