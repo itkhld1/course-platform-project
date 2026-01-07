@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { ConfigModule, ConfigService } from '@nestjs/config';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { UsersModule } from './users/users.module';
@@ -11,15 +12,21 @@ import { SeederModule } from './seeder/seeder.module';
 
 @Module({
   imports: [
-    TypeOrmModule.forRoot({
-      type: 'postgres',
-      host: 'localhost',
-      port: 5432,
-      username: 'admin',
-      password: 'password123',
-      database: 'course_platform_db',
-      entities: [__dirname + '/**/*.entity{.ts,.js}'],
-      synchronize: true, // Auto-creates schema. Set to false in production.
+    ConfigModule.forRoot({
+      isGlobal: true, // Make ConfigService available throughout the app
+    }),
+    TypeOrmModule.forRootAsync({
+      imports: [ConfigModule],
+      inject: [ConfigService],
+      useFactory: (configService: ConfigService) => ({
+        type: 'postgres',
+        url: configService.get('DATABASE_URL'), // Use the DATABASE_URL from Render
+        entities: [__dirname + '/**/*.entity{.ts,.js}'],
+        synchronize: true, // IMPORTANT: Should be false in a real production environment
+        ssl: {
+          rejectUnauthorized: false, // Required for Render's PostgreSQL
+        },
+      }),
     }),
     UsersModule,
     CategoriesModule,
